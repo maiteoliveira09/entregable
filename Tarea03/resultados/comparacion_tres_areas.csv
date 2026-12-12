@@ -1,0 +1,4 @@
+area_cm2,prediccion_keras_g,prediccion_tflite_g,diferencia_g
+150,1.207372,1.207372,0
+400,3.205042,3.205042,0
+850,6.800848,6.800849,0.0000004768

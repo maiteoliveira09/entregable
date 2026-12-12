@@ -1,0 +1,16 @@
+﻿imagen,clase_esperada,prediccion,confianza_porcentaje,resultado,acierto
+papel16.jpg,papel,carton,40.88,Resultado incierto,0
+papel17.jpg,papel,papel,97.39,Correcto,1
+papel18.jpg,papel,papel,57.44,Resultado incierto,1
+papel19.jpg,papel,papel,63.86,Resultado incierto,1
+papel20.jpg,papel,papel,96.43,Correcto,1
+plastico16.jpg,plastico,plastico,87.95,Correcto,1
+plastico17.jpg,plastico,plastico,93.6,Correcto,1
+plastico18.jpg,plastico,papel,61.79,Resultado incierto,0
+plastico19.jpg,plastico,plastico,77.88,Correcto,1
+plastico20.jpg,plastico,plastico,78.44,Correcto,1
+carton16.jpg,carton,carton,79.19,Correcto,1
+carton17.jpg,carton,carton,71.44,Correcto,1
+carton18.jpg,carton,carton,99.24,Correcto,1
+carton19.jpg,carton,carton,86.01,Correcto,1
+carton20.jpg,carton,carton,95.18,Correcto,1

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSort AI - Evaluación Keras</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f7f4;margin:30px;color:#263b30}
+main{max-width:1050px;margin:auto;background:white;padding:25px;border-radius:12px}
+h1{color:#286447}
+button{background:#286447;color:white;border:0;padding:12px 20px;border-radius:7px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{padding:11px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#e2eee4}
+.correcto{color:green;font-weight:bold}
+.incorrecto{color:#c0392b;font-weight:bold}
+.incierto{color:#b9770e;font-weight:bold}
+#resumen{font-size:20px;font-weight:bold;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>EcoSort AI - Evaluación del modelo Keras</h1>
+<p>Evaluación de las 15 imágenes reservadas para prueba.</p>
+<button onclick="evaluar()">Evaluar las 15 imágenes</button>
+<div id="resumen"></div>
+<table>
+<thead><tr><th>Imagen</th><th>Clase esperada</th><th>Predicción</th><th>Confianza</th><th>Resultado</th></tr></thead>
+<tbody id="filas"></tbody>
+</table>
+<button id="descargar" style="display:none;margin-top:20px" onclick="csv()">Descargar CSV</button>
+</main>
+<script>
+let datos=[];
+async function evaluar(){
+ const resumen=document.getElementById("resumen");
+ resumen.textContent="Evaluando imágenes...";
+ document.getElementById("filas").innerHTML="";
+ try{
+  const r=await fetch("/api/evaluar");
+  if(!r.ok)throw new Error("Error del servidor: "+r.status);
+  const d=await r.json();
+  datos=d.resultados;
+  resumen.textContent=`${d.aciertos} de ${d.total} aciertos | Exactitud: ${d.exactitud}%`;
+  document.getElementById("filas").innerHTML=datos.map(x=>{
+   const clase=x.resultado==="Correcto"?"correcto":x.resultado==="Incierto"?"incierto":"incorrecto";
+   return `<tr><td>${x.archivo}</td><td>${x.esperada}</td><td>${x.prediccion}</td><td>${x.confianza.toFixed(2)} %</td><td class="${clase}">${x.resultado}</td></tr>`;
+  }).join("");
+  document.getElementById("descargar").style.display="inline-block";
+ }catch(e){resumen.textContent="No se pudo evaluar: "+e.message;}
+}
+function csv(){
+ const filas=[["archivo","clase_esperada","prediccion","confianza_porcentaje","resultado"],
+ ...datos.map(x=>[x.archivo,x.esperada,x.prediccion,x.confianza,x.resultado])];
+ const contenido=filas.map(f=>f.join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+contenido],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="pruebas_15_keras.csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+Guarda aquí capturas reales de:
+T1: notebook ejecutado, datos, gráfico, métricas y predicciones.
+T2: dataset, entrenamiento/Teachable Machine, exportación, dos capturas web y tabla de 15 pruebas.
+T3: imagen original, redimensionada, gris, resultado anotado, conversión TFLite, tamaños y tres comparaciones.
+No coloques capturas simuladas.

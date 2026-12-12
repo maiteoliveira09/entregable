@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoSort AI - Evaluación del modelo Keras</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f7f4;color:#24352b;margin:0;padding:25px}
+main{max-width:1150px;margin:auto}
+h1{color:#286447;margin-bottom:8px}
+.subtitulo{color:#607568;margin-bottom:25px}
+.resumen{background:white;border-radius:12px;padding:18px;margin:20px 0;box-shadow:0 2px 8px #00000010}
+button{background:#286447;color:white;border:0;border-radius:7px;padding:11px 17px;cursor:pointer;font-weight:bold;margin:5px 5px 5px 0}
+button:disabled{opacity:.5;cursor:wait}
+.grupo{background:white;border-radius:12px;padding:18px;margin:22px 0;box-shadow:0 2px 8px #00000010}
+.grupo h2{margin:0 0 15px;color:#286447;border-bottom:2px solid #d5e6d9;padding-bottom:10px}
+.tabla{width:100%;border-collapse:collapse}
+.tabla th,.tabla td{padding:11px 9px;text-align:left;border-bottom:1px solid #e5ece7}
+.tabla th{background:#edf4ef}
+.tabla img{width:76px;height:62px;object-fit:cover;border-radius:6px}
+.correcto{color:#187544;font-weight:bold}
+.incierto{color:#a66b00;font-weight:bold}
+.incorrecto{color:#bd3434;font-weight:bold}
+#estado{margin:15px 0;color:#52685a}
+@media(max-width:700px){body{padding:10px}.tabla{font-size:12px}.tabla th,.tabla td{padding:7px 4px}.tabla img{width:52px;height:48px}}
+</style>
+</head>
+<body>
+<main>
+<h1>EcoSort AI - Evaluación del modelo Keras</h1>
+<p class="subtitulo">Evaluación de las 15 fotografías reservadas para prueba, organizadas por clase.</p>
+
+<div class="resumen">
+<p id="estado">Cargando modelo y fotografías...</p>
+<button id="evaluar" disabled>Evaluar las 15 imágenes</button>
+<button id="csv" disabled>Descargar resultados CSV</button>
+<div id="resumen"></div>
+</div>
+
+<div id="resultados"></div>
+</main>
+
+<script>
+const URL_MODELO="/static/graph_model/model.json";
+const clases=[
+ {id:"papel",nombre:"Papel"},
+ {id:"plastico",nombre:"Plástico"},
+ {id:"carton",nombre:"Cartón"}
+];
+const nombres=["Papel","Plástico","Cartón"];
+const LIMITE=70;
+let modelo=null;
+let imagenes=[];
+let resultados=[];
+
+const estado=document.getElementById("estado");
+const boton=document.getElementById("evaluar");
+const botonCSV=document.getElementById("csv");
+
+async function iniciar(){
+ try{
+  modelo=await tf.loadGraphModel(URL_MODELO);
+  const respuesta=await fetch("/api/imagenes");
+  if(!respuesta.ok) throw new Error("No se pudieron cargar las fotografías.");
+  imagenes=await respuesta.json();
+
+  imagenes.sort((a,b)=>{
+   const orden=clases.findIndex(c=>c.id===a.esperada)-clases.findIndex(c=>c.id===b.esperada);
+   return orden || a.archivo.localeCompare(b.archivo,undefined,{numeric:true});
+  });
+
+  estado.textContent="Modelo cargado. Se encontraron "+imagenes.length+" fotografías.";
+  boton.disabled=false;
+  mostrarGrupos([]);
+ }catch(error){
+  estado.textContent="Error al cargar: "+error.message;
+ }
+}
+
+function mostrarGrupos(datos){
+ const contenedor=document.getElementById("resultados");
+ contenedor.innerHTML="";
+
+ clases.forEach(clase=>{
+  const grupo=document.createElement("section");
+  grupo.className="grupo";
+  const titulo=document.createElement("h2");
+  const lista=imagenes.filter(x=>x.esperada===clase.id);
+  titulo.textContent=clase.nombre+" ("+lista.length+" imágenes)";
+  grupo.appendChild(titulo);
+
+  const tabla=document.createElement("table");
+  tabla.className="tabla";
+  tabla.innerHTML="<thead><tr><th>Imagen</th><th>Nombre</th><th>Clase esperada</th><th>Predicción</th><th>Confianza</th><th>Resultado</th></tr></thead>";
+  const tbody=document.createElement("tbody");
+
+  lista.forEach(item=>{
+   const r=datos.find(x=>x.archivo===item.archivo);
+   const fila=document.createElement("tr");
+   const imagen=document.createElement("img");
+   imagen.src=item.url;
+   imagen.alt=item.archivo;
+   imagen.loading="lazy";
+
+   const celdaImg=document.createElement("td");
+   celdaImg.appendChild(imagen);
+   fila.appendChild(celdaImg);
+
+   const valores=[
+    item.archivo,
+    clase.nombre,
+    r?r.prediccion:"Pendiente",
+    r?r.confianza.toFixed(2)+" %":"-",
+    r?r.resultado:"Pendiente"
+   ];
+   valores.forEach((valor,i)=>{
+    const td=document.createElement("td");
+    td.textContent=valor;
+    if(i===4 && r){
+     td.className=r.resultado==="Correcto"?"correcto":r.resultado==="Resultado incierto"?"incierto":"incorrecto";
+    }
+    fila.appendChild(td);
+   });
+   tbody.appendChild(fila);
+  });
+
+  tabla.appendChild(tbody);
+  grupo.appendChild(tabla);
+  contenedor.appendChild(grupo);
+ });
+}
+
+async function evaluar(){
+ boton.disabled=true;
+ botonCSV.disabled=true;
+ resultados=[];
+ estado.textContent="Evaluando las fotografías...";
+ try{
+  for(const item of imagenes){
+   const img=new Image();
+   img.crossOrigin="anonymous";
+   img.src=item.url;
+   await new Promise((resolve,reject)=>{
+    img.onload=resolve;
+    img.onerror=()=>reject(new Error("No se pudo abrir "+item.archivo));
+   });
+
+   const entrada=tf.tidy(()=>{
+    return tf.browser.fromPixels(img)
+     .resizeBilinear([224,224])
+     .toFloat()
+     .expandDims(0);
+   });
+
+   let salida=modelo.predict(entrada);
+   if(Array.isArray(salida)) salida=salida[0];
+   const valores=Array.from(await salida.data());
+   entrada.dispose();
+   salida.dispose();
+
+   const indice=valores.indexOf(Math.max(...valores));
+   const confianza=valores[indice]*100;
+   const prediccion=nombres[indice];
+   const correcta=clases[indice].id===item.esperada;
+   const resultado=confianza<LIMITE
+    ?"Resultado incierto"
+    :(correcta?"Correcto":"Incorrecto");
+
+   resultados.push({
+    archivo:item.archivo,
+    esperada:item.esperada,
+    prediccion,
+    confianza,
+    resultado
+   });
+   mostrarGrupos(resultados);
+   estado.textContent="Evaluadas "+resultados.length+" de "+imagenes.length+" imágenes...";
+  }
+
+  const correctos=resultados.filter(x=>x.resultado==="Correcto").length;
+  const inciertos=resultados.filter(x=>x.resultado==="Resultado incierto").length;
+  const incorrectos=resultados.filter(x=>x.resultado==="Incorrecto").length;
+  const exactitud=resultados.length?correctos/resultados.length*100:0;
+
+  document.getElementById("resumen").innerHTML=
+   "<h3>Correctos: "+correctos+"/"+resultados.length+
+   " | Inciertos: "+inciertos+
+   " | Incorrectos: "+incorrectos+
+   " | Exactitud: "+exactitud.toFixed(2)+" %</h3>";
+
+  estado.textContent="Evaluación finalizada.";
+  botonCSV.disabled=false;
+ }catch(error){
+  estado.textContent="Error durante la evaluación: "+error.message;
+ }finally{
+  boton.disabled=false;
+ }
+}
+
+function descargarCSV(){
+ const filas=[
+  ["Imagen","Clase esperada","Predicción","Confianza","Resultado"],
+  ...resultados.map(r=>[
+   r.archivo,r.esperada,r.prediccion,r.confianza.toFixed(2)+" %",r.resultado
+  ])
+ ];
+ const contenido="\uFEFF"+filas.map(f=>f.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\n");
+ const archivo=new Blob([contenido],{type:"text/csv;charset=utf-8;"});
+ const enlace=document.createElement("a");
+ enlace.href=URL.createObjectURL(archivo);
+ enlace.download="pruebas_15_keras.csv";
+ enlace.click();
+ URL.revokeObjectURL(enlace.href);
+}
+
+boton.addEventListener("click",evaluar);
+botonCSV.addEventListener("click",descargarCSV);
+iniciar();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSort AI</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<main class="contenedor">
+    <header>
+        <h1>♻ EcoSort AI</h1>
+        <p>Clasificación inteligente de residuos</p>
+    </header>
+
+    <section class="panel">
+        <h2>Clasificar residuo</h2>
+        <p>Selecciona una fotografía de papel, plástico o cartón.</p>
+
+        <p id="estadoModelo">Cargando modelo de inteligencia artificial...</p>
+
+        <form id="formulario" method="POST" enctype="multipart/form-data">
+            <label for="foto">Seleccionar fotografía</label>
+            <input type="file" id="foto" name="foto" accept="image/*" required>
+
+            <img id="vistaPrevia" alt="Vista previa">
+
+            <button type="button" id="clasificarLocal" disabled>
+                Clasificar con TensorFlow.js
+            </button>
+
+            <div id="resultadoLocal" class="resultado" style="display:none;">
+                <h3>Resultado de TensorFlow.js</h3>
+                <p id="claseLocal"></p>
+                <p id="confianzaLocal"></p>
+            </div>
+
+            <button type="submit">Clasificar con Flask (Python)</button>
+        </form>
+
+        {% if result %}
+        <div class="resultado">
+            <h3>Fotografía analizada</h3>
+            <img class="foto-resultado"
+                 src="data:image/jpeg;base64,{{ image_data }}"
+                 alt="Fotografía clasificada">
+            <h3>Resultado: {{ result }}</h3>
+            <p>Confianza: {{ confidence }} %</p>
+            {% if confidence < 70 %}
+            <p>La confianza es inferior al 70 %. Intenta con otra fotografía.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+
+    <footer>
+        <p>EcoSort AI - Proyecto de Machine Learning</p>
+        <p>Clases: papel · plástico · cartón</p>
+    </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
+
