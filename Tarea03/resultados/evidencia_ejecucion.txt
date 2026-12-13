@@ -1,0 +1,35 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797170924.300717  143212 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797170925.631454  143212 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1797170927.112208  143212 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 AVX_VNNI AVX_VNNI_INT8 AVX_NE_CONVERT FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Saved artifact at 'C:\Users\Alumno\AppData\Local\Temp\tmpfpn14rpf'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 1), dtype=tf.float32, name='input_layer')
+Output Type:
+  TensorSpec(shape=(None, 1), dtype=tf.float32, name=None)
+Captures:
+  2229738568880: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  2229738231216: TensorSpec(shape=(), dtype=tf.resource, name=None)
+W0000 00:00:1797170927.299276  143212 tf_tfl_flatbuffer_helpers.cc:425] Ignored output_format.
+W0000 00:00:1797170927.299308  143212 tf_tfl_flatbuffer_helpers.cc:428] Ignored drop_control_dependency.
+I0000 00:00:1797170927.299718  143212 reader.cc:83] Reading SavedModel from: C:\Users\Alumno\AppData\Local\Temp\tmpfpn14rpf
+I0000 00:00:1797170927.299984  143212 reader.cc:52] Reading meta graph with tags { serve }
+I0000 00:00:1797170927.299999  143212 reader.cc:147] Reading SavedModel debug info (if present) from: C:\Users\Alumno\AppData\Local\Temp\tmpfpn14rpf
+I0000 00:00:1797170927.301954  143212 mlir_graph_optimization_pass.cc:437] MLIR V1 optimization pass is not enabled
+I0000 00:00:1797170927.302100  143212 loader.cc:237] Restoring SavedModel bundle.
+I0000 00:00:1797170927.310744  143212 loader.cc:221] Running initialization op on SavedModel bundle at path: C:\Users\Alumno\AppData\Local\Temp\tmpfpn14rpf
+I0000 00:00:1797170927.313378  143212 loader.cc:484] SavedModel load for tags { serve }; Status: success: OK. Took 13672 microseconds.
+I0000 00:00:1797170927.318509  143212 dump_mlir_util.cc:269] disabling MLIR crash reproducer, set env var `MLIR_CRASH_REPRODUCER_DIRECTORY` to enable.
+C:\Users\Alumno\Documents\EcoSort_AI\.venv\Lib\site-packages\tensorflow\lite\python\interpreter.py:468: UserWarning:     Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in
+    TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package.
+    See the [migration guide](https://ai.google.dev/edge/litert/migration)
+    for details.
+    
+  warnings.warn(_INTERPRETER_DELETION_WARNING)
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Keras: 4.004110336303711 g | TFLite: 4.004110336303711 g
+Diferencia: 0.0 g
+Tama±os (bytes): {'peso_papel.keras': 18105, 'peso_papel.tflite': 1124}

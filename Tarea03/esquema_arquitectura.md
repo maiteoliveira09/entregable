@@ -1,21 +1,24 @@
-# Arquitectura EcoSort AI
+# EcoSort AI - Arquitectura
 
-## Flujo local
-Camara o fotografia -> OpenCV -> ingreso manual del area en cm2 -> TensorFlow Lite -> peso estimado en gramos.
+OpenCV procesa la imagen, TensorFlow/Keras realiza la predicción y TensorFlow Lite ejecuta la inferencia local.
 
-El area se introduce manualmente; no se detecta automaticamente.
+## Componentes
+- OpenCV: lectura, redimensionamiento y escala de grises.
+- TensorFlow/Keras: modelo original.
+- TensorFlow Lite: inferencia local.
+- Pandas: resultados CSV.
 
 ## Edge Computing
-Procesamiento local cerca de donde se generan los datos. EcoSort AI utiliza OpenCV y TensorFlow Lite en la computadora.
+Procesamiento local en la computadora.
 
 ## Fog Computing
-Una computadora intermedia puede recibir y organizar resultados de varias estaciones antes de enviarlos a la nube.
+Capa intermedia propuesta para centralizar resultados de varios dispositivos. No implementada.
 
-## Arduino Nano 33 BLE Sense
-Se propone para recopilar datos de sensores y transmitir mediciones. No se ha probado fisicamente.
+## TinyML
+Uso de modelos ligeros en dispositivos de recursos limitados. La ejecución actual es en PC.
 
-## Raspberry Pi
-Se propone como estacion local para conectar una camara y ejecutar OpenCV y TensorFlow Lite.
+## Flujo
+Usuario -> Imagen y área -> OpenCV -> Keras y TFLite -> Comparación -> Resultados.
 
-## Implementacion
-La practica se ejecuto en una computadora. Arduino y Raspberry Pi son propuestas futuras.
+## Conclusión
+EcoSort AI integra procesamiento de imágenes y modelos ligeros para estimar el peso del papel localmente.

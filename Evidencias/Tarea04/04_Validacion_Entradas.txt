@@ -1,0 +1,19 @@
+ECOSORT AI - TAREA 4 (HT-04)
+EVIDENCIA 04 - VALIDACION DE ENTRADAS
+
+Prueba 1: area de 50 cm2
+Resultado: RECHAZADA
+Mensaje: El area debe ser un numero valido entre 100 y 1000 cm2.
+
+Prueba 2: area de 500 cm2
+Resultado: EJECUCION CORRECTA
+Prediccion Keras: 4.004110 g
+Prediccion TensorFlow Lite: 4.004110 g
+Diferencia: 0.000000000 g
+
+Prueba 3: area de 1200 cm2
+Resultado: RECHAZADA
+Mensaje: El area debe ser un numero valido entre 100 y 1000 cm2.
+
+Conclusion:
+El programa acepta areas dentro del rango establecido y rechaza valores fuera de los limites.

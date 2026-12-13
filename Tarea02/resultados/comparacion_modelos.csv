@@ -1,0 +1,4 @@
+modelo,aciertos,total,precision_porcentaje
+clasificador_residuos.keras,13,15,86.67
+clasificador_residuos_web.keras,8,15,53.33
+clasificador_residuos_mejorado.keras,12,15,80.0

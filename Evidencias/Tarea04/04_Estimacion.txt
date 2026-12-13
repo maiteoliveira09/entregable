@@ -1,0 +1,5 @@
+ECOSORT AI - TAREA 04
+Fecha: 2026-12-13 08:06:43.138953
+Área ingresada: 500.0 cm2
+Peso estimado: 4.0041 g
+Área ingresada manualmente; no se mide automáticamente.

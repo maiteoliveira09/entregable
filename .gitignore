@@ -1,0 +1,21 @@
+# Entornos virtuales
+.venv/
+.venv_tfjs/
+venv/
+env/
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Configuración local
+.env
